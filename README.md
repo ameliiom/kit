@@ -15,6 +15,7 @@ The shared code of ameliiom's mods for [Horizon](https://playhorizon.dev) (Minec
 | `players` | `by_uuid`. |
 | `lang` | `tr` (a line or its fallback) and `item_key`. |
 | `rtl` | Whether the player's language reads right to left. |
+| `gui` | The game's own GUI pieces as draw ops: `sprite` (vanilla's `blitSprite`), the tooltip `panel`, and `icon_row` for the HUD's hearts, armour and food (`HEARTS`, `WITHERED`, `ARMOR`, `FOOD`). |
 | `hud` | HUD places: a reading side (start or end) and an edge become a screen corner, mirrored in Arabic; the game's corner (top right: effect icons and toasts, in every language) is `GAME`, and `clear_top` says how far below them a piece there starts. |
 | `marker` | One look for a marked place in the world (Team's pings, Map's waypoints): the game's locator-bar dot in the marker's colour, the distance under it, an icon or a name over it, kept on screen. |
 | `sync` | `lock`: a mutex read even after a panic poisoned it. |
