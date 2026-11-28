@@ -16,6 +16,7 @@ The shared code of ameliiom's mods for [Horizon](https://playhorizon.dev) (Minec
 | `lang` | `tr` (a line or its fallback) and `item_key`. |
 | `rtl` | Whether the player's language reads right to left. |
 | `sync` | `lock`: a mutex read even after a panic poisoned it. |
+| `world_file` | `WorldFile`: a mod's data as one text file in the world's folder, loaded with the first player and saved with the world. |
 
 ## Install
 1. Copy `kit.hmod` into `%APPDATA%\horizon\horizon-native-mods\`.

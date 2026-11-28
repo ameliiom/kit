@@ -16,6 +16,7 @@ pub mod rtl;
 pub mod setting;
 pub mod sync;
 pub mod wear;
+pub mod world_file;
 
 /// The mod entry the launcher needs (Kit registers nothing); left out where a mod includes this
 /// source in place, which has its own.
