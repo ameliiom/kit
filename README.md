@@ -15,8 +15,10 @@ The shared code of ameliiom's mods for [Horizon](https://playhorizon.dev) (Minec
 | `players` | `by_uuid`. |
 | `lang` | `tr` (a line or its fallback) and `item_key`. |
 | `rtl` | Whether the player's language reads right to left. |
+| `hud` | HUD places: a reading side (start or end) and an edge become a screen corner, mirrored in Arabic; the game's corner (top right: effect icons and toasts, in every language) is `GAME`, and `clear_top` says how far below them a piece there starts. |
+| `marker` | One look for a marked place in the world (Team's pings, Map's waypoints): the game's locator-bar dot in the marker's colour, the distance under it, an icon or a name over it, kept on screen. |
 | `sync` | `lock`: a mutex read even after a panic poisoned it. |
-| `world_file` | `WorldFile`: a mod's data as one text file in the world's folder, loaded with the first player and saved with the world. |
+| `world_file` | `WorldFile`: a mod's data as one file in the world's folder, loaded with the first player and saved with the world; text through `WorldText`, bytes through `WorldData`. |
 
 ## Install
 1. Copy `kit.hmod` into `%APPDATA%\horizon\horizon-native-mods\`.
