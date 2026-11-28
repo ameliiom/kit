@@ -2,11 +2,23 @@
 //! is read and saved with the world: `WorldFile::new("share-chests.txt")` in a static, then
 //! `world` from `player_load_from_file`, `save` from `world_saved`, `stop` from `server_stopping`.
 //! A file that doesn't read starts empty and the old one is kept aside as `.broken`.
+//!
+//! The file holds bytes ([`WorldData`]); data kept as text implements [`WorldText`] and is a
+//! `WorldData` through it.
 use super::sync::lock;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-/// What a world file holds: written and read back as text, saved only when changed.
+/// What a world file holds: written and read back as bytes, saved only when changed.
+pub trait WorldData: Default {
+    fn from_bytes(bytes: &[u8]) -> Option<Self>;
+    fn to_bytes(&self) -> Vec<u8>;
+    /// Changed since the last save.
+    fn dirty(&self) -> bool;
+    fn saved(&mut self);
+}
+
+/// World data kept as text (UTF-8).
 pub trait WorldText: Default {
     fn from_text(text: &str) -> Option<Self>;
     fn to_text(&self) -> String;
@@ -15,12 +27,27 @@ pub trait WorldText: Default {
     fn saved(&mut self);
 }
 
+impl<T: WorldText> WorldData for T {
+    fn from_bytes(bytes: &[u8]) -> Option<Self> {
+        T::from_text(std::str::from_utf8(bytes).ok()?)
+    }
+    fn to_bytes(&self) -> Vec<u8> {
+        self.to_text().into_bytes()
+    }
+    fn dirty(&self) -> bool {
+        WorldText::dirty(self)
+    }
+    fn saved(&mut self) {
+        WorldText::saved(self)
+    }
+}
+
 pub struct WorldFile<T> {
     name: &'static str,
     open: Mutex<Option<(PathBuf, T)>>,
 }
 
-impl<T: WorldText> WorldFile<T> {
+impl<T: WorldData> WorldFile<T> {
     pub const fn new(name: &'static str) -> Self {
         Self { name, open: Mutex::new(None) }
     }
@@ -60,8 +87,8 @@ impl<T: WorldText> WorldFile<T> {
 
     fn read(&self, world: &Path) -> T {
         let path = world.join(self.name);
-        let Ok(text) = std::fs::read_to_string(&path) else { return T::default() };
-        T::from_text(&text).unwrap_or_else(|| {
+        let Ok(bytes) = std::fs::read(&path) else { return T::default() };
+        T::from_bytes(&bytes).unwrap_or_else(|| {
             eprintln!("[kit] {} doesn't read; kept aside as .broken", path.display());
             let _ = std::fs::rename(&path, path.with_extension("broken"));
             T::default()
@@ -69,13 +96,13 @@ impl<T: WorldText> WorldFile<T> {
     }
 
     fn write(&self, world: &Path, data: &mut T) {
-        if !data.dirty() {
+        if !WorldData::dirty(data) {
             return;
         }
         let path = world.join(self.name);
         let tmp = path.with_extension("tmp");
-        match std::fs::write(&tmp, data.to_text()).and_then(|()| std::fs::rename(&tmp, &path)) {
-            Ok(()) => data.saved(),
+        match std::fs::write(&tmp, data.to_bytes()).and_then(|()| std::fs::rename(&tmp, &path)) {
+            Ok(()) => WorldData::saved(data),
             Err(e) => eprintln!("[kit] saving {}: {e}", path.display()),
         }
     }
@@ -104,6 +131,47 @@ mod tests {
         fn saved(&mut self) {
             self.dirty = false;
         }
+    }
+
+    #[derive(Default)]
+    struct Raw {
+        bytes: Vec<u8>,
+        dirty: bool,
+    }
+
+    impl WorldData for Raw {
+        fn from_bytes(bytes: &[u8]) -> Option<Self> {
+            (bytes.first() != Some(&0xff)).then(|| Raw { bytes: bytes.to_vec(), dirty: false })
+        }
+        fn to_bytes(&self) -> Vec<u8> {
+            self.bytes.clone()
+        }
+        fn dirty(&self) -> bool {
+            self.dirty
+        }
+        fn saved(&mut self) {
+            self.dirty = false;
+        }
+    }
+
+    #[test]
+    fn a_world_file_holds_bytes_too() {
+        let world = std::env::temp_dir().join(format!("kit-world-bytes-{}", std::process::id()));
+        let players = world.join("players").join("data");
+        std::fs::create_dir_all(&players).unwrap();
+        let file: WorldFile<Raw> = WorldFile::new("kit-test.bin");
+        file.world(&players);
+        file.with(|r| {
+            r.bytes = vec![0, 1, 2, 250];
+            r.dirty = true;
+        });
+        file.save();
+        assert_eq!(std::fs::read(world.join("kit-test.bin")).unwrap(), [0, 1, 2, 250]);
+        file.stop();
+        file.world(&players);
+        assert_eq!(file.with(|r| r.bytes.clone()), Some(vec![0, 1, 2, 250]));
+        file.stop();
+        let _ = std::fs::remove_dir_all(&world);
     }
 
     #[test]
