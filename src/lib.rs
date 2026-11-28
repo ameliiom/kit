@@ -6,6 +6,7 @@
 //! can't share one cargo build. So no file here names `crate::`; modules reach each other by
 //! `super::`.
 pub mod comforts;
+pub mod gui;
 pub mod hud;
 pub mod inventory;
 pub mod lang;
