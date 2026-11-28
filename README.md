@@ -16,7 +16,7 @@ The shared code of ameliiom's mods for [Horizon](https://playhorizon.dev) (Minec
 | `lang` | `tr` (a line or its fallback) and `item_key`. |
 | `rtl` | Whether the player's language reads right to left. |
 | `gui` | The game's own GUI pieces as draw ops: `sprite` (vanilla's `blitSprite`), the tooltip `panel`, and `icon_row` for the HUD's hearts, armour and food (`HEARTS`, `WITHERED`, `ARMOR`, `FOOD`). |
-| `hud` | HUD places: a reading side (start or end) and an edge become a screen corner, mirrored in Arabic; the game's corner (top right: effect icons and toasts, in every language) is `GAME`, and `clear_top` says how far below them a piece there starts. |
+| `hud` | HUD places: a reading side (start or end) and an edge become a screen corner, mirrored in Arabic; `place` never gives a top piece the game's corner (`GAME`, top right: effect icons and toasts, in every language) but the free one (`FREE`, top left), so the layout is one in both languages. Pieces in a corner stack: the minimap `take`s the free corner, Team's cards start `below` it. |
 | `marker` | One look for a marked place in the world (Team's pings, Map's waypoints): the game's locator-bar dot in the marker's colour, the distance under it, an icon or a name over it, kept on screen. |
 | `sneak` | `held`: whether a player holds the sneak key now (the key, not the crouch pose): sneak means "the game's own way, just this once" in every mod. |
 | `sync` | `lock`: a mutex read even after a panic poisoned it. |
