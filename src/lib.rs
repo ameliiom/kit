@@ -17,6 +17,7 @@ pub mod outline;
 pub mod players;
 pub mod rtl;
 pub mod setting;
+pub mod sneak;
 pub mod sync;
 pub mod wear;
 pub mod world_file;
