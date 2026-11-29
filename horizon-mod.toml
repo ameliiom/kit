@@ -1,6 +1,6 @@
 id = "kit"
 name = "Kit"
-version = "0.1.3"
+version = "0.1.4"
 description = "The shared code of ameliiom's mods: one copy of what they all do. Adds nothing to the game by itself."
 authors = ["ameliiom"]
 license = "MIT"
