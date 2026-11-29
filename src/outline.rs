@@ -2,7 +2,8 @@
 //! outside the block.
 use mod_api::{WorldDepth, WorldLine};
 
-/// The game's own block outline: black at 40%, a little wider so a group reads at a glance.
+/// The game's own line style, darker and wider than its aim outline (black at 70%, 3 px) so a
+/// group reads as a group.
 pub const COLOUR: u32 = 0xB000_0000;
 pub const WIDTH: f32 = 3.0;
 
