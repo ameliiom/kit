@@ -3,8 +3,8 @@
 use mod_api::{WorldDepth, WorldLine};
 
 /// The game's own block outline: black at 40%, a little wider so a group reads at a glance.
-pub const COLOUR: u32 = 0x6600_0000;
-pub const WIDTH: f32 = 2.0;
+pub const COLOUR: u32 = 0xB000_0000;
+pub const WIDTH: f32 = 3.0;
 
 /// The twelve edges of the block at `p`.
 pub fn edges([x, y, z]: [i32; 3]) -> impl Iterator<Item = WorldLine> {
