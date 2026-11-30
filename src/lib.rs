@@ -15,6 +15,7 @@ pub mod marker;
 pub mod near;
 pub mod outline;
 pub mod players;
+pub mod rand;
 pub mod rtl;
 pub mod setting;
 pub mod sneak;
